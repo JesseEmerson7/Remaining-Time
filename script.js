@@ -8,9 +8,10 @@ const clockInValue = document.getElementById("clock-in-value");
 const clockDialog = document.getElementById("clock-dialog");
 const clockFace = document.getElementById("clock-face");
 const clockHand = document.getElementById("clock-hand");
-const hourDisplay = document.getElementById("hour-display");
-const minuteDisplay = document.getElementById("minute-display");
+const hourInput = document.getElementById("hour-input");
+const minuteInput = document.getElementById("minute-input");
 const dialInstruction = document.getElementById("dial-instruction");
+const clockError = document.getElementById("clock-error");
 const amButton = document.getElementById("am-button");
 const pmButton = document.getElementById("pm-button");
 let selectedHour = 12;
@@ -33,14 +34,42 @@ showInfoBtn.addEventListener("click", () => {
 });
 
 function updateClockDisplay() {
-  hourDisplay.textContent = String(selectedHour).padStart(2, "0");
-  minuteDisplay.textContent = String(selectedMinute).padStart(2, "0");
-  hourDisplay.classList.toggle("active", dialMode === "hour");
-  minuteDisplay.classList.toggle("active", dialMode === "minute");
+  if (document.activeElement !== hourInput) {
+    hourInput.value = String(selectedHour).padStart(2, "0");
+  }
+  if (document.activeElement !== minuteInput) {
+    minuteInput.value = String(selectedMinute).padStart(2, "0");
+  }
+  hourInput.classList.toggle("active", dialMode === "hour");
+  minuteInput.classList.toggle("active", dialMode === "minute");
   amButton.classList.toggle("active", selectedPeriod === "AM");
   pmButton.classList.toggle("active", selectedPeriod === "PM");
   amButton.setAttribute("aria-pressed", selectedPeriod === "AM");
   pmButton.setAttribute("aria-pressed", selectedPeriod === "PM");
+}
+
+function updateManualTimePart(input, part) {
+  const value = input.value.trim();
+  clockError.textContent = "";
+  clockError.classList.add("hidden");
+
+  if (!/^\d{1,2}$/.test(value)) {
+    input.setAttribute("aria-invalid", "true");
+    return;
+  }
+
+  const number = Number(value);
+  if (part === "hour" && number >= 1 && number <= 12) {
+    selectedHour = number;
+  } else if (part === "minute" && number >= 0 && number <= 59) {
+    selectedMinute = number;
+  } else {
+    input.setAttribute("aria-invalid", "true");
+    return;
+  }
+
+  input.removeAttribute("aria-invalid");
+  renderClockFace();
 }
 
 function renderClockFace() {
@@ -131,14 +160,24 @@ clockInPicker.addEventListener("click", () => {
   clockDialog.showModal();
 });
 
-hourDisplay.addEventListener("click", () => {
+hourInput.addEventListener("focus", () => {
   dialMode = "hour";
   renderClockFace();
+  hourInput.select();
 });
 
-minuteDisplay.addEventListener("click", () => {
+minuteInput.addEventListener("focus", () => {
   dialMode = "minute";
   renderClockFace();
+  minuteInput.select();
+});
+
+hourInput.addEventListener("input", () => {
+  updateManualTimePart(hourInput, "hour");
+});
+
+minuteInput.addEventListener("input", () => {
+  updateManualTimePart(minuteInput, "minute");
 });
 
 amButton.addEventListener("click", () => {
@@ -165,6 +204,31 @@ document.getElementById("cancel-clock").addEventListener("click", () => {
 });
 
 document.getElementById("confirm-clock").addEventListener("click", () => {
+  const hourValue = hourInput.value.trim();
+  const minuteValue = minuteInput.value.trim();
+  const hour = Number(hourValue);
+  const minute = Number(minuteValue);
+
+  if (!/^\d{1,2}$/.test(hourValue) || hour < 1 || hour > 12) {
+    clockError.textContent = "Enter an hour from 1 to 12.";
+    clockError.classList.remove("hidden");
+    hourInput.setAttribute("aria-invalid", "true");
+    hourInput.focus();
+    return;
+  }
+
+  if (!/^\d{1,2}$/.test(minuteValue) || minute < 0 || minute > 59) {
+    clockError.textContent = "Enter minutes from 0 to 59.";
+    clockError.classList.remove("hidden");
+    minuteInput.setAttribute("aria-invalid", "true");
+    minuteInput.focus();
+    return;
+  }
+
+  hourInput.removeAttribute("aria-invalid");
+  minuteInput.removeAttribute("aria-invalid");
+  selectedHour = hour;
+  selectedMinute = minute;
   let hours = selectedHour % 12;
   if (selectedPeriod === "PM") {
     hours += 12;
@@ -176,6 +240,8 @@ document.getElementById("confirm-clock").addEventListener("click", () => {
     2,
     "0"
   )}:${String(selectedMinute).padStart(2, "0")} ${selectedPeriod}`;
+  clockError.textContent = "";
+  clockError.classList.add("hidden");
   clockDialog.close();
 });
 
