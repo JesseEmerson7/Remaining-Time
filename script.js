@@ -3,6 +3,21 @@ const clockIn = document.getElementById("clock-in");
 const submitBtn = document.getElementById("submit-btn");
 const currentTime = document.getElementById("current-time");
 const showInfoBtn = document.getElementById("info");
+const clockInPicker = document.getElementById("clock-in-picker");
+const clockInValue = document.getElementById("clock-in-value");
+const clockDialog = document.getElementById("clock-dialog");
+const clockFace = document.getElementById("clock-face");
+const clockHand = document.getElementById("clock-hand");
+const hourDisplay = document.getElementById("hour-display");
+const minuteDisplay = document.getElementById("minute-display");
+const dialInstruction = document.getElementById("dial-instruction");
+const amButton = document.getElementById("am-button");
+const pmButton = document.getElementById("pm-button");
+let selectedHour = 12;
+let selectedMinute = 0;
+let selectedPeriod = "AM";
+let dialMode = "hour";
+
 //setting date at top
 let now = new Date();
 function liveTime() {
@@ -15,6 +30,153 @@ setInterval(liveTime, 1000);
 showInfoBtn.addEventListener("click", () => {
   const infoDiv = document.getElementById("info-div");
   infoDiv.classList.toggle("hidden");
+});
+
+function updateClockDisplay() {
+  hourDisplay.textContent = String(selectedHour).padStart(2, "0");
+  minuteDisplay.textContent = String(selectedMinute).padStart(2, "0");
+  hourDisplay.classList.toggle("active", dialMode === "hour");
+  minuteDisplay.classList.toggle("active", dialMode === "minute");
+  amButton.classList.toggle("active", selectedPeriod === "AM");
+  pmButton.classList.toggle("active", selectedPeriod === "PM");
+  amButton.setAttribute("aria-pressed", selectedPeriod === "AM");
+  pmButton.setAttribute("aria-pressed", selectedPeriod === "PM");
+}
+
+function renderClockFace() {
+  clockFace.querySelectorAll(".dial-value").forEach((value) => value.remove());
+  clockFace.setAttribute(
+    "aria-label",
+    dialMode === "hour" ? "Choose hour" : "Choose minute"
+  );
+  dialInstruction.textContent =
+    dialMode === "hour" ? "Choose hour" : "Choose minute";
+
+  const values =
+    dialMode === "hour"
+      ? Array.from({ length: 12 }, (_, index) => index + 1)
+      : Array.from({ length: 12 }, (_, index) => index * 5);
+
+  values.forEach((value, index) => {
+    const position = dialMode === "hour" ? value % 12 : index;
+    const angle = (position / 12) * Math.PI * 2 - Math.PI / 2;
+    const button = document.createElement("button");
+    const label =
+      dialMode === "hour"
+        ? `${value} o'clock`
+        : `${String(value).padStart(2, "0")} minutes`;
+    button.type = "button";
+    button.className = "dial-value";
+    button.textContent =
+      dialMode === "minute" ? String(value).padStart(2, "0") : String(value);
+    button.setAttribute("aria-label", label);
+    button.dataset.value = String(value);
+    button.style.left = `${50 + Math.cos(angle) * 40}%`;
+    button.style.top = `${50 + Math.sin(angle) * 40}%`;
+    if (
+      (dialMode === "hour" && selectedHour === value) ||
+      (dialMode === "minute" && selectedMinute === value)
+    ) {
+      button.classList.add("selected");
+      button.setAttribute("aria-pressed", "true");
+    } else {
+      button.setAttribute("aria-pressed", "false");
+    }
+    clockFace.append(button);
+  });
+
+  const handValue = dialMode === "hour" ? selectedHour % 12 : selectedMinute;
+  const handAngle =
+    dialMode === "hour" ? (handValue / 12) * 360 : (handValue / 60) * 360;
+  clockHand.style.transform = `rotate(${handAngle - 90}deg)`;
+  updateClockDisplay();
+}
+
+function chooseDialValue(value) {
+  if (dialMode === "hour") {
+    selectedHour = value;
+    dialMode = "minute";
+  } else {
+    selectedMinute = value;
+  }
+  renderClockFace();
+}
+
+function selectClockPosition(event) {
+  const bounds = clockFace.getBoundingClientRect();
+  const centerX = bounds.left + bounds.width / 2;
+  const centerY = bounds.top + bounds.height / 2;
+  const angle =
+    (Math.atan2(event.clientY - centerY, event.clientX - centerX) +
+      Math.PI / 2 +
+      Math.PI * 2) %
+    (Math.PI * 2);
+
+  if (dialMode === "hour") {
+    chooseDialValue(Math.round((angle / (Math.PI * 2)) * 12) % 12 || 12);
+  } else {
+    chooseDialValue(Math.round((angle / (Math.PI * 2)) * 60) % 60);
+  }
+}
+
+clockInPicker.addEventListener("click", () => {
+  const [storedHours, storedMinutes] = clockIn.value
+    ? clockIn.value.split(":").map(Number)
+    : [now.getHours(), now.getMinutes()];
+  selectedPeriod = storedHours >= 12 ? "PM" : "AM";
+  selectedHour = storedHours % 12 || 12;
+  selectedMinute = storedMinutes;
+  dialMode = "hour";
+  renderClockFace();
+  clockDialog.showModal();
+});
+
+hourDisplay.addEventListener("click", () => {
+  dialMode = "hour";
+  renderClockFace();
+});
+
+minuteDisplay.addEventListener("click", () => {
+  dialMode = "minute";
+  renderClockFace();
+});
+
+amButton.addEventListener("click", () => {
+  selectedPeriod = "AM";
+  updateClockDisplay();
+});
+
+pmButton.addEventListener("click", () => {
+  selectedPeriod = "PM";
+  updateClockDisplay();
+});
+
+clockFace.addEventListener("click", (event) => {
+  const dialButton = event.target.closest(".dial-value");
+  if (dialButton) {
+    chooseDialValue(Number(dialButton.dataset.value));
+    return;
+  }
+  selectClockPosition(event);
+});
+
+document.getElementById("cancel-clock").addEventListener("click", () => {
+  clockDialog.close();
+});
+
+document.getElementById("confirm-clock").addEventListener("click", () => {
+  let hours = selectedHour % 12;
+  if (selectedPeriod === "PM") {
+    hours += 12;
+  }
+  clockIn.value = `${String(hours).padStart(2, "0")}:${String(
+    selectedMinute
+  ).padStart(2, "0")}`;
+  clockInValue.textContent = `${String(selectedHour).padStart(
+    2,
+    "0"
+  )}:${String(selectedMinute).padStart(2, "0")} ${selectedPeriod}`;
+  clockDialog.close();
 });
 
 //jhandle submit button

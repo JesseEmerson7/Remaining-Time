@@ -62,6 +62,181 @@ input {
   box-shadow: #5c5b5ba8 0px 0px 5px 0px;
 }
 
+#clock-in-picker {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 10px 0;
+  padding: 10px;
+  border: 1px solid #000000;
+  border-radius: 2px;
+  background-color: #ffffff;
+  box-shadow: #5c5b5ba8 0px 0px 5px 0px;
+  color: #333333;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+#clock-in-picker span:last-child {
+  color: #a13224;
+  font-size: 1.4em;
+}
+
+#clock-dialog {
+  width: min(360px, calc(100vw - 32px));
+  margin: auto;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  box-shadow: 0 8px 32px #00000040;
+}
+
+#clock-dialog::backdrop {
+  background-color: #00000070;
+}
+
+.clock-dialog-content {
+  padding: 24px;
+}
+
+#clock-dialog-title {
+  margin-bottom: 18px;
+  font-size: 1.15rem;
+  font-weight: 500;
+}
+
+.clock-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px;
+  border-radius: 4px;
+  background-color: #f3eeee;
+  color: #333333;
+  font-size: 2rem;
+}
+
+.clock-display > button {
+  padding: 4px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.clock-display > button.active,
+.period-control button.active {
+  background-color: #a13224;
+  color: #ffffff;
+}
+
+.period-control {
+  display: flex;
+  flex-direction: column;
+  margin-left: 12px;
+}
+
+.period-control button {
+  padding: 4px 8px;
+  border: 1px solid #d5cccc;
+  background: #ffffff;
+  color: #333333;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.period-control button:first-child {
+  border-radius: 4px 4px 0 0;
+}
+
+.period-control button:last-child {
+  border-top: 0;
+  border-radius: 0 0 4px 4px;
+}
+
+#dial-instruction {
+  margin: 18px 0 10px;
+  color: #666666;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.clock-face {
+  position: relative;
+  width: min(260px, 100%);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  background-color: #f3eeee;
+  touch-action: manipulation;
+}
+
+.dial-value {
+  position: absolute;
+  z-index: 1;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #333333;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.dial-value.selected {
+  background-color: #a13224;
+  color: #ffffff;
+}
+
+.clock-hand {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 0;
+  width: 40%;
+  height: 2px;
+  transform-origin: left center;
+  background-color: #a13224;
+  pointer-events: none;
+}
+
+.clock-hand-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background-color: #a13224;
+  pointer-events: none;
+}
+
+.clock-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.clock-dialog-actions button {
+  padding: 8px 12px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: #a13224;
+  font-weight: bold;
+  cursor: pointer;
+}
+
 #submit-btn {
   background-color: #e31d1a;
   color: white;

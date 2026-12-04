@@ -28,15 +28,58 @@
           >Enter Your <span class="d-red">Time</span></label
         >
         <input type="number" name="time" id="time" placeholder="Ex:36.2" />
-        <label for="clock-in" class="red"
-          >Enter Your Last <span class="d-red">Clock In Time </span></label
+        <span id="clock-in-label" class="red">
+          Enter Your Last <span class="d-red">Clock In Time</span>
+        </span>
+        <input type="hidden" name="clock-in" id="clock-in" />
+        <button
+          id="clock-in-picker"
+          type="button"
+          aria-haspopup="dialog"
+          aria-labelledby="clock-in-label clock-in-value"
         >
-        <input
-          type="time"
-          name="clock-in"
-          id="clock-in"
-          step="60"
-        />
+          <span id="clock-in-value">Select a time</span>
+          <span aria-hidden="true">◷</span>
+        </button>
+        <dialog id="clock-dialog" aria-labelledby="clock-dialog-title">
+          <div class="clock-dialog-content">
+            <h2 id="clock-dialog-title">Select clock-in time</h2>
+            <div class="clock-display">
+              <button id="hour-display" type="button" aria-label="Choose hour">
+                12
+              </button>
+              <span aria-hidden="true">:</span>
+              <button
+                id="minute-display"
+                type="button"
+                aria-label="Choose minute"
+              >
+                00
+              </button>
+              <div
+                class="period-control"
+                role="group"
+                aria-label="Choose AM or PM"
+              >
+                <button id="am-button" type="button" aria-pressed="true">
+                  AM
+                </button>
+                <button id="pm-button" type="button" aria-pressed="false">
+                  PM
+                </button>
+              </div>
+            </div>
+            <p id="dial-instruction">Choose hour</p>
+            <div id="clock-face" class="clock-face" role="group">
+              <div id="clock-hand" class="clock-hand" aria-hidden="true"></div>
+              <div class="clock-hand-center" aria-hidden="true"></div>
+            </div>
+            <div class="clock-dialog-actions">
+              <button id="cancel-clock" type="button">Cancel</button>
+              <button id="confirm-clock" type="button">OK</button>
+            </div>
+          </div>
+        </dialog>
         <div id="buttons">
           <button id="submit-btn">Calculate</button>
           <button id="info">?</button>
