@@ -19,28 +19,12 @@ showInfoBtn.addEventListener("click", () => {
 
 //jhandle submit button
 submitBtn.addEventListener("click", () => {
-  const clockInValue = clockIn.value.trim(); // Get the clock-in time (e.g., "1:30pm")
-
-  // Parse the time and handle AM/PM
-  const timeRegex = /^(\d{1,2}):(\d{2})(am|pm)$/i; // Regex to match "hh:mmam" or "hh:mmpm"
-  const match = clockInValue.match(timeRegex);
-  if (!match) {
-    alert(
-      "Invalid time format. Please enter time in the format hh:mmam or hh:mmpm (e.g., 1:30pm)."
-    );
+  if (!clockIn.value) {
+    alert("Please select your last clock-in time.");
     return;
   }
 
-  let [_, hours, minutes, period] = match; // Extract hours, minutes, and AM/PM
-  hours = Number(hours);
-  minutes = Number(minutes);
-
-  // Convert to 24-hour format
-  if (period.toLowerCase() === "pm" && hours !== 12) {
-    hours += 12; // Add 12 to convert PM hours to 24-hour format
-  } else if (period.toLowerCase() === "am" && hours === 12) {
-    hours = 0; // Convert 12 AM to 0 hours
-  }
+  const [hours, minutes] = clockIn.value.split(":").map(Number);
 
   let remainingTime =
     adpTime.value <= 40
