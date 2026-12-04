@@ -118,20 +118,30 @@ input {
   font-size: 2rem;
 }
 
-.clock-display > button {
+.clock-display .time-part {
+  width: 58px;
+  margin: 0;
   padding: 4px;
   border: none;
   border-radius: 4px;
   background: transparent;
   color: inherit;
   font: inherit;
-  cursor: pointer;
+  text-align: center;
+  box-shadow: none;
 }
 
-.clock-display > button.active,
+.clock-display .time-part.active,
 .period-control button.active {
   background-color: #a13224;
   color: #ffffff;
+}
+
+.clock-error {
+  margin-top: 8px;
+  color: #a13224;
+  font-size: 0.85rem;
+  text-align: center;
 }
 
 .period-control {

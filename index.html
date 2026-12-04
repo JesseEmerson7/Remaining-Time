@@ -45,17 +45,29 @@
           <div class="clock-dialog-content">
             <h2 id="clock-dialog-title">Select clock-in time</h2>
             <div class="clock-display">
-              <button id="hour-display" type="button" aria-label="Choose hour">
-                12
-              </button>
+              <input
+                id="hour-input"
+                class="time-part"
+                type="text"
+                inputmode="numeric"
+                maxlength="2"
+                autocomplete="off"
+                value="12"
+                aria-label="Hour, 1 to 12"
+                aria-describedby="clock-error"
+              />
               <span aria-hidden="true">:</span>
-              <button
-                id="minute-display"
-                type="button"
-                aria-label="Choose minute"
-              >
-                00
-              </button>
+              <input
+                id="minute-input"
+                class="time-part"
+                type="text"
+                inputmode="numeric"
+                maxlength="2"
+                autocomplete="off"
+                value="00"
+                aria-label="Minute, 0 to 59"
+                aria-describedby="clock-error"
+              />
               <div
                 class="period-control"
                 role="group"
@@ -69,6 +81,7 @@
                 </button>
               </div>
             </div>
+            <p id="clock-error" class="clock-error hidden" role="alert"></p>
             <p id="dial-instruction">Choose hour</p>
             <div id="clock-face" class="clock-face" role="group">
               <div id="clock-hand" class="clock-hand" aria-hidden="true"></div>
